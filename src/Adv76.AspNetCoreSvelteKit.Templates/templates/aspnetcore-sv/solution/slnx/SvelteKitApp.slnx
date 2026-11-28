@@ -1,0 +1,15 @@
+<Solution>
+  <!--#if (NamingPreset == "server-client") -->
+  <Project Path="SvelteKitApp.Server/SvelteKitApp.Server.csproj" />
+  <Project Path="SvelteKitApp.Client/SvelteKitApp.Client.esproj" />
+  <!--#elseif (NamingPreset == "server-client-nodot") -->
+  <Project Path="SvelteKitAppServer/SvelteKitAppServer.csproj" />
+  <Project Path="SvelteKitAppClient/SvelteKitAppClient.esproj" />
+  <!--#elseif (NamingPreset == "api-web") -->
+  <Project Path="SvelteKitApp.Api/SvelteKitApp.Api.csproj" />
+  <Project Path="SvelteKitApp.Web/SvelteKitApp.Web.esproj" />
+  <!--#elseif (NamingPreset == "api-web-nodot") -->
+  <Project Path="SvelteKitAppApi/SvelteKitAppApi.csproj" />
+  <Project Path="SvelteKitAppWeb/SvelteKitAppWeb.esproj" />
+  <!--#endif -->
+</Solution>

@@ -1,0 +1,46 @@
+name: drift
+
+# Checks that the bundled scaffold and the sv create refresh still work with
+# the latest SvelteKit and .NET SDK. A failure here means the template needs
+# updating, not that a pull request broke something.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Pack and install the template
+        run: |
+          dotnet pack src/Adv76.AspNetCoreSvelteKit.Templates -c Release -o artifacts
+          dotnet new install artifacts/Adv76.AspNetCoreSvelteKit.Templates.0.1.0.nupkg
+
+      - name: Refresh a generated client from the latest sv create
+        run: |
+          dotnet new aspnetcore-sv -n Drift -o /tmp/drift \
+            --allow-scripts yes --typescript --tailwind
+          test -f /tmp/drift/Drift.Client/src/routes/+layout.ts
+          test -f /tmp/drift/Drift.Client/src/routes/+page.svelte
+          grep -q "fallback: '200.html'" /tmp/drift/Drift.Client/vite.config.ts
+          grep -q "ssr = false" /tmp/drift/Drift.Client/src/routes/+layout.ts
+          grep -q "weatherforecast" /tmp/drift/Drift.Client/src/routes/+page.svelte
+          test ! -d /tmp/drift/.template
+
+      - name: Run the full test suite
+        run: ./tests/run-tests.sh --full

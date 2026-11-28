@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Adv76.AspNetCoreSvelteKit.Templates</PackageId>
+    <Version>0.1.0</Version>
+    <PackageType>Template</PackageType>
+    <Title>ASP.NET Core + SvelteKit</Title>
+    <Authors>Adv76</Authors>
+    <Description>ASP.NET Core server with a SvelteKit single-page client, wired for development and publish.</Description>
+    <PackageTags>dotnet-new;templates;aspnetcore;sveltekit;svelte;spa</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="templates\**\*" Exclude="templates\**\bin\**;templates\**\obj\**;templates\**\node_modules\**" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <Compile Remove="**\*" />
+  </ItemGroup>
+
+</Project>

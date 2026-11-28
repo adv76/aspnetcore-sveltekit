@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+*.nupkg
+*.snupkg
+
+# Generated test projects
+tests/work/
+
+# SvelteKit
+node_modules/
+.svelte-kit/
+build/

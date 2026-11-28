@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json.schemastore.org/ide.host",
+  "order": 620,
+  "disableHttpsSymbol": "NoHttps",
+  "symbolInfo": [
+    {
+      "id": "NamingPreset",
+      "isVisible": true,
+      "persistenceScope": "templateGroup"
+    },
+    {
+      "id": "UseTypeScript",
+      "isVisible": true,
+      "persistenceScope": "templateGroup"
+    },
+    {
+      "id": "PackageManager",
+      "isVisible": true,
+      "persistenceScope": "templateGroup"
+    },
+    {
+      "id": "UseTailwind",
+      "isVisible": true,
+      "persistenceScope": "templateGroup"
+    },
+    {
+      "id": "UseControllers",
+      "isVisible": true,
+      "persistenceScope": "templateGroup"
+    },
+    {
+      "id": "SpaPort",
+      "isVisible": true,
+      "persistenceScope": "templateGroup"
+    },
+    {
+      "id": "UseSlnx",
+      "isVisible": false
+    },
+    {
+      "id": "NoScaffoldClient",
+      "isVisible": false
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "Adv76",
+  "classifications": [
+    "Web",
+    "Web API",
+    "Svelte",
+    "SvelteKit",
+    "SPA"
+  ],
+  "identity": "Adv76.AspNetCoreSvelteKit.Templates.AspNetCoreSvelteKit",
+  "groupIdentity": "Adv76.AspNetCoreSvelteKit.Templates",
+  "name": "ASP.NET Core + SvelteKit",
+  "description": "ASP.NET Core server with a SvelteKit single-page client.",
+  "shortName": "aspnetcore-sv",
+  "sourceName": "SvelteKitApp",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "HostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    },
+    "NamingPreset": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "server-client",
+      "description": "How the server and client projects are named.",
+      "choices": [
+        {
+          "choice": "server-client",
+          "description": "MyApp.Server and MyApp.Client"
+        },
+        {
+          "choice": "server-client-nodot",
+          "description": "MyAppServer and MyAppClient"
+        },
+        {
+          "choice": "api-web",
+          "description": "MyApp.Api and MyApp.Web"
+        },
+        {
+          "choice": "api-web-nodot",
+          "description": "MyAppApi and MyAppWeb"
+        }
+      ]
+    },
+    "UseTypeScript": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Use TypeScript instead of JavaScript for the SvelteKit client."
+    },
+    "UseTailwind": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Add Tailwind CSS to the SvelteKit client."
+    },
+    "UseControllers": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Use MVC controllers instead of minimal APIs."
+    },
+    "NoHttps": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Configure the app for HTTP only."
+    },
+    "UseSlnx": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Create a .slnx solution instead of a .sln solution."
+    },
+    "NoScaffoldClient": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Keep the bundled SvelteKit scaffold and skip the sv create refresh."
+    },
+    "PackageManager": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "npm",
+      "description": "Package manager for the SvelteKit client.",
+      "replaces": "__PM__",
+      "choices": [
+        { "choice": "npm", "description": "npm" },
+        { "choice": "pnpm", "description": "pnpm" },
+        { "choice": "yarn", "description": "Yarn" },
+        { "choice": "bun", "description": "Bun" }
+      ]
+    },
+    "SpaPort": {
+      "type": "parameter",
+      "datatype": "string",
+      "description": "Vite dev server port. A free port is generated when omitted."
+    },
+    "SpaPortGenerated": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 50000,
+        "high": 62000
+      }
+    },
+    "SpaPortReplacer": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "SpaPort",
+        "fallbackVariableName": "SpaPortGenerated"
+      },
+      "replaces": "5173"
+    },
+    "KestrelHttpPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "description": "HTTP port for the ASP.NET Core server. A free port is generated when omitted."
+    },
+    "KestrelHttpPortGenerated": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 5000,
+        "high": 5300
+      }
+    },
+    "KestrelHttpPortReplacer": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "KestrelHttpPort",
+        "fallbackVariableName": "KestrelHttpPortGenerated"
+      },
+      "replaces": "5500"
+    },
+    "KestrelHttpsPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "description": "HTTPS port for the ASP.NET Core server. A free port is generated when omitted."
+    },
+    "KestrelHttpsPortGenerated": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 7000,
+        "high": 7300
+      }
+    },
+    "KestrelHttpsPortReplacer": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "KestrelHttpsPort",
+        "fallbackVariableName": "KestrelHttpsPortGenerated"
+      },
+      "replaces": "5501"
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [
+        ".template.config/**",
+        "solution/**",
+        "scripts/**"
+      ],
+      "modifiers": [
+        {
+          "condition": "(NamingPreset == \"server-client-nodot\")",
+          "rename": {
+            "SvelteKitApp.Server": "SvelteKitAppServer",
+            "SvelteKitApp.Client": "SvelteKitAppClient"
+          }
+        },
+        {
+          "condition": "(NamingPreset == \"api-web\")",
+          "rename": {
+            "SvelteKitApp.Server": "SvelteKitApp.Api",
+            "SvelteKitApp.Client": "SvelteKitApp.Web"
+          }
+        },
+        {
+          "condition": "(NamingPreset == \"api-web-nodot\")",
+          "rename": {
+            "SvelteKitApp.Server": "SvelteKitAppApi",
+            "SvelteKitApp.Client": "SvelteKitAppWeb"
+          }
+        },
+        {
+          "condition": "(!UseControllers)",
+          "exclude": [
+            "SvelteKitApp.Server/Controllers/**"
+          ]
+        },
+        {
+          "condition": "(!UseTypeScript)",
+          "exclude": [
+            "SvelteKitApp.Client/vite.config.ts",
+            "SvelteKitApp.Client/tsconfig.json",
+            "SvelteKitApp.Client/src/app.d.ts",
+            "SvelteKitApp.Client/src/lib/index.ts",
+            "SvelteKitApp.Client/src/routes/+layout.ts"
+          ]
+        },
+        {
+          "condition": "(UseTypeScript)",
+          "exclude": [
+            "SvelteKitApp.Client/vite.config.js",
+            "SvelteKitApp.Client/jsconfig.json",
+            "SvelteKitApp.Client/src/lib/index.js",
+            "SvelteKitApp.Client/src/routes/+layout.js"
+          ]
+        },
+        {
+          "condition": "(!UseTailwind)",
+          "exclude": [
+            "SvelteKitApp.Client/.vscode/settings.json"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "./solution/sln",
+      "target": "./",
+      "condition": "(HostIdentifier == \"dotnetcli\") && !UseSlnx"
+    },
+    {
+      "source": "./solution/slnx",
+      "target": "./",
+      "condition": "(HostIdentifier == \"dotnetcli\") && UseSlnx"
+    },
+    {
+      "source": "./scripts",
+      "target": "./.template",
+      "condition": "(HostIdentifier == \"dotnetcli\") && (!NoScaffoldClient)",
+      "copyOnly": [
+        "**/*.mjs"
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "SvelteKitApp.sln",
+      "condition": "(HostIdentifier == \"dotnetcli\") && !UseSlnx"
+    },
+    {
+      "path": "SvelteKitApp.slnx",
+      "condition": "(HostIdentifier == \"dotnetcli\") && UseSlnx"
+    },
+    {
+      "path": "SvelteKitApp.Server/SvelteKitApp.Server.csproj",
+      "condition": "(NamingPreset == \"server-client\")"
+    },
+    {
+      "path": "SvelteKitAppServer/SvelteKitAppServer.csproj",
+      "condition": "(NamingPreset == \"server-client-nodot\")"
+    },
+    {
+      "path": "SvelteKitApp.Api/SvelteKitApp.Api.csproj",
+      "condition": "(NamingPreset == \"api-web\")"
+    },
+    {
+      "path": "SvelteKitAppApi/SvelteKitAppApi.csproj",
+      "condition": "(NamingPreset == \"api-web-nodot\")"
+    },
+    {
+      "path": "SvelteKitApp.Client/SvelteKitApp.Client.esproj",
+      "condition": "(NamingPreset == \"server-client\")"
+    },
+    {
+      "path": "SvelteKitAppClient/SvelteKitAppClient.esproj",
+      "condition": "(NamingPreset == \"server-client-nodot\")"
+    },
+    {
+      "path": "SvelteKitApp.Web/SvelteKitApp.Web.esproj",
+      "condition": "(NamingPreset == \"api-web\")"
+    },
+    {
+      "path": "SvelteKitAppWeb/SvelteKitAppWeb.esproj",
+      "condition": "(NamingPreset == \"api-web-nodot\")"
+    }
+  ],
+  "postActions": [
+    {
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "condition": "(HostIdentifier == \"dotnetcli\") && (!NoScaffoldClient)",
+      "continueOnError": true,
+      "description": "Refresh the SvelteKit client from the latest sv create",
+      "manualInstructions": [
+        {
+          "text": "The client is using the bundled SvelteKit scaffold. To refresh it, run: node .template/refresh-client.mjs"
+        }
+      ],
+      "args": {
+        "executable": "node",
+        "args": ".template/refresh-client.mjs",
+        "redirectStandardOutput": true
+      }
+    }
+  ],
+  "guids": [
+    "11111111-1111-1111-1111-111111111111",
+    "22222222-2222-2222-2222-222222222222"
+  ]
+}

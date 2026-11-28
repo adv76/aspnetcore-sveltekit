@@ -1,0 +1,13 @@
+.vs/
+.idea/
+.vscode/
+.template/
+
+**/bin/
+**/obj/
+**/node_modules/
+**/.svelte-kit/
+**/build/
+
+*.user
+*.suo

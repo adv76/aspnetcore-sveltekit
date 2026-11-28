@@ -1,0 +1,43 @@
+{
+	"name": "sveltekitapp-client",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+//#if (UseTypeScript)
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+//#endif
+		"start": "vite dev"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+//#if (UseTailwind)
+		"@tailwindcss/vite": "^4.3.5",
+//#endif
+//#if (UseTypeScript)
+		"@types/node": "^24.10.0",
+//#endif
+		"svelte": "^5.57.3",
+//#if (UseTypeScript)
+		"svelte-check": "^4.7.8",
+//#endif
+//#if (UseTailwind)
+		"tailwindcss": "^4.3.5",
+//#endif
+//#if (UseTypeScript)
+		"typescript": "^6.0.3",
+//#endif
+		"vite": "^8.3.8"
+	}
+}

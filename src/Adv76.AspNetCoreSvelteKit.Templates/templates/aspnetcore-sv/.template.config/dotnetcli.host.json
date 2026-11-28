@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json.schemastore.org/dotnetcli.host",
+  "symbolInfo": {
+    "NamingPreset": {
+      "longName": "naming",
+      "shortName": ""
+    },
+    "UseTypeScript": {
+      "longName": "typescript",
+      "shortName": "ts"
+    },
+    "UseTailwind": {
+      "longName": "tailwind"
+    },
+    "UseControllers": {
+      "longName": "controllers"
+    },
+    "NoHttps": {
+      "longName": "no-https",
+      "shortName": ""
+    },
+    "UseSlnx": {
+      "longName": "slnx"
+    },
+    "NoScaffoldClient": {
+      "longName": "no-scaffold-client",
+      "shortName": ""
+    },
+    "PackageManager": {
+      "longName": "package-manager",
+      "shortName": "pm"
+    },
+    "SpaPort": {
+      "longName": "spa-port"
+    },
+    "KestrelHttpPort": {
+      "isHidden": true
+    },
+    "KestrelHttpsPort": {
+      "isHidden": true
+    }
+  }
+}

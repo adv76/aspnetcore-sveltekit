@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.6887863">
+
+  <PropertyGroup>
+    <StartupCommand>__PM__ run dev</StartupCommand>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <BuildOutputFolder>$(MSBuildProjectDirectory)\build</BuildOutputFolder>
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <SpaPackageManager>__PM__</SpaPackageManager>
+    <SpaInstallCommand>__PM__ install</SpaInstallCommand>
+    <BuildCommand>__PM__ run build</BuildCommand>
+  </PropertyGroup>
+
+  <Target Name="InstallSpaDependencies"
+          BeforeTargets="Build;_RunNpmCommandForPublishAssets"
+          Condition="!Exists('$(MSBuildProjectDirectory)\node_modules')">
+    <Exec Command="$(SpaInstallCommand)" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+</Project>

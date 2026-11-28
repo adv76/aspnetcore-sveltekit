@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SpaProxyLaunchCommand>__PM__ run dev</SpaProxyLaunchCommand>
+    <!--#if (NamingPreset == "server-client") -->
+    <SpaRoot>..\SvelteKitApp.Client</SpaRoot>
+    <!--#elseif (NamingPreset == "server-client-nodot") -->
+    <SpaRoot>..\SvelteKitAppClient</SpaRoot>
+    <!--#elseif (NamingPreset == "api-web") -->
+    <SpaRoot>..\SvelteKitApp.Web</SpaRoot>
+    <!--#elseif (NamingPreset == "api-web-nodot") -->
+    <SpaRoot>..\SvelteKitAppWeb</SpaRoot>
+    <!--#endif -->
+    <!--#if (!NoHttps) -->
+    <SpaProxyServerUrl>https://localhost:5173</SpaProxyServerUrl>
+    <!--#else -->
+    <SpaProxyServerUrl>http://localhost:5173</SpaProxyServerUrl>
+    <!--#endif -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--#if (NamingPreset == "server-client") -->
+    <ProjectReference Include="..\SvelteKitApp.Client\SvelteKitApp.Client.esproj">
+    <!--#elseif (NamingPreset == "server-client-nodot") -->
+    <ProjectReference Include="..\SvelteKitAppClient\SvelteKitAppClient.esproj">
+    <!--#elseif (NamingPreset == "api-web") -->
+    <ProjectReference Include="..\SvelteKitApp.Web\SvelteKitApp.Web.esproj">
+    <!--#elseif (NamingPreset == "api-web-nodot") -->
+    <ProjectReference Include="..\SvelteKitAppWeb\SvelteKitAppWeb.esproj">
+    <!--#endif -->
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+</Project>
