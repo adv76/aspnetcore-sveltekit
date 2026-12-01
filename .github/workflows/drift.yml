@@ -31,16 +31,34 @@ jobs:
           dotnet pack src/Adv76.AspNetCoreSvelteKit.Templates -c Release -o artifacts
           dotnet new install artifacts/Adv76.AspNetCoreSvelteKit.Templates.0.1.0.nupkg
 
-      - name: Refresh a generated client from the latest sv create
+      - name: Refresh a generated TypeScript client from the latest sv create
         run: |
-          dotnet new aspnetcore-sv -n Drift -o /tmp/drift \
-            --allow-scripts yes --typescript --tailwind
-          test -f /tmp/drift/Drift.Client/src/routes/+layout.ts
-          test -f /tmp/drift/Drift.Client/src/routes/+page.svelte
-          grep -q "fallback: '200.html'" /tmp/drift/Drift.Client/vite.config.ts
-          grep -q "ssr = false" /tmp/drift/Drift.Client/src/routes/+layout.ts
-          grep -q "weatherforecast" /tmp/drift/Drift.Client/src/routes/+page.svelte
-          test ! -d /tmp/drift/.template
+          dotnet new aspnetcore-sv -n DriftTs -o /tmp/drift-ts \
+            --allow-scripts yes -ts -tw
+          test -f /tmp/drift-ts/DriftTs.Client/tsconfig.json
+          grep -q "vite.config.ts" /tmp/drift-ts/DriftTs.Client/tsconfig.json
+          test ! -f /tmp/drift-ts/DriftTs.Client/jsconfig.json
+          test -f /tmp/drift-ts/DriftTs.Client/src/routes/+layout.ts
+          grep -q "fallback: '200.html'" /tmp/drift-ts/DriftTs.Client/vite.config.ts
+          grep -q "ssr = false" /tmp/drift-ts/DriftTs.Client/src/routes/+layout.ts
+          grep -q "weatherforecast" /tmp/drift-ts/DriftTs.Client/src/routes/+page.svelte
+          test -f /tmp/drift-ts/DriftTs.Client/.npmrc
+          test ! -d /tmp/drift-ts/.template
+
+      - name: Refresh a generated JavaScript client from the latest sv create
+        run: |
+          dotnet new aspnetcore-sv -n DriftJs -o /tmp/drift-js \
+            --allow-scripts yes
+          test -f /tmp/drift-js/DriftJs.Client/jsconfig.json
+          grep -q "vite.config.js" /tmp/drift-js/DriftJs.Client/jsconfig.json
+          test ! -f /tmp/drift-js/DriftJs.Client/vite.config.ts
+          test -f /tmp/drift-js/DriftJs.Client/src/routes/+layout.js
+          grep -q "fallback: '200.html'" /tmp/drift-js/DriftJs.Client/vite.config.js
+          grep -q "ssr = false" /tmp/drift-js/DriftJs.Client/src/routes/+layout.js
+          grep -q "weatherforecast" /tmp/drift-js/DriftJs.Client/src/routes/+page.svelte
+          test -f /tmp/drift-js/DriftJs.Client/.npmrc
+          grep -q '"start": "vite dev"' /tmp/drift-js/DriftJs.Client/package.json
+          test ! -d /tmp/drift-js/.template
 
       - name: Run the full test suite
         run: ./tests/run-tests.sh --full

@@ -1,14 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-#if (NamingPreset == "server-client")
-namespace SvelteKitApp.Server.Controllers;
-#elseif (NamingPreset == "server-client-nodot")
-namespace SvelteKitAppServer.Controllers;
-#elseif (NamingPreset == "api-web")
-namespace SvelteKitApp.Api.Controllers;
-#else
-namespace SvelteKitAppApi.Controllers;
-#endif
+namespace TemplateServer.Controllers;
 
 [ApiController]
 [Route("weatherforecast")]

@@ -51,6 +51,12 @@ match the new scaffold), the bundled scaffold is left untouched. The refresh is 
 builds a new client in `.template/client-new` and only swaps it in after a successful
 `<package manager> run build`.
 
+The refresh copies every template-owned client file over the fresh scaffold, then merges
+the fresh `package.json` (latest dependency versions and scripts) with the template's
+scripts and dependencies. It validates the JavaScript/TypeScript configuration before the
+swap: a JavaScript project must keep `jsconfig.json` pointing at `vite.config.js`, and a
+TypeScript project must keep `tsconfig.json` pointing at `vite.config.ts`.
+
 > Without `--allow-scripts yes|no` and without `--no-scaffold-client`, `dotnet new` prompts.
 > In a non-interactive CI job with no stdin, that prompt waits for input forever. Always pass
 > `--allow-scripts yes`, `--allow-scripts no`, or `--no-scaffold-client` in CI.
@@ -59,9 +65,11 @@ builds a new client in `.template/client-new` and only swaps it in after a succe
 
 | Option | Short | Default | Description |
 | --- | --- | --- | --- |
-| `--naming` | | `server-client` | `server-client`, `server-client-nodot`, `api-web`, `api-web-nodot` |
+| `--naming` | | `server-client` | `server-client`, `server-client-nodot`, `api-ui`, `api-ui-nodot` |
+| `--server-name` | `-sn` | preset | Explicit server project name |
+| `--client-name` | `-cn` | preset | Explicit client project name |
 | `--typescript` | `-ts` | off | Use TypeScript instead of JavaScript |
-| `--tailwind` | `-ta` | off | Add Tailwind CSS |
+| `--tailwind` | `-tw` | off | Add Tailwind CSS |
 | `--controllers` | `-c` | off | Use MVC controllers instead of minimal APIs |
 | `--no-https` | | off | Configure the app for HTTP only |
 | `--package-manager` | `-pm` | `npm` | `npm`, `pnpm`, `yarn`, `bun` |
@@ -73,16 +81,21 @@ Naming presets:
 
 | Preset | Server | Client |
 | --- | --- | --- |
-| `server-client` | `MyApp.Server` | `MyApp.Client` |
+| `server-client` (default) | `MyApp.Server` | `MyApp.Client` |
 | `server-client-nodot` | `MyAppServer` | `MyAppClient` |
-| `api-web` | `MyApp.Api` | `MyApp.Web` |
-| `api-web-nodot` | `MyAppApi` | `MyAppWeb` |
+| `api-ui` | `MyApp.Api` | `MyApp.UI` |
+| `api-ui-nodot` | `MyAppApi` | `MyAppUI` |
+
+Explicit names override the preset. When only one name is supplied, the other project
+still comes from `--naming`. The client's npm package name is the client project name in
+kebab case, so `BankFrontend` becomes `bank-frontend` and `MyApp.UI` becomes `my-app-ui`.
 
 Examples:
 
 ```bash
-dotnet new aspnetcore-sv -n MyApp --typescript --tailwind --controllers --package-manager pnpm
-dotnet new aspnetcore-sv -n MyApp --naming api-web-nodot --no-https --slnx
+dotnet new aspnetcore-sv -n MyApp --typescript -tw --controllers --package-manager pnpm
+dotnet new aspnetcore-sv -n MyApp --naming api-ui-nodot --no-https --slnx
+dotnet new aspnetcore-sv -n Bank --server-name BankServer --client-name BankFrontend
 dotnet new aspnetcore-sv -n MyApp --spa-port 5173 --allow-scripts yes
 ```
 
@@ -124,8 +137,8 @@ Rider reads `.template.config/rider.host.json`; Visual Studio reads
 src/Adv76.AspNetCoreSvelteKit.Templates/
   templates/aspnetcore-sv/          template content
     .template.config/               template.json and host files
-    SvelteKitApp.Server/            ASP.NET Core project
-    SvelteKitApp.Client/            bundled SvelteKit project
+    TemplateServer/                 ASP.NET Core project
+    TemplateClient/                 bundled SvelteKit project
     solution/                       .sln / .slnx sources (CLI only)
     scripts/refresh-client.mjs      optional sv create refresh
 tests/run-tests.sh                  integration checks

@@ -88,7 +88,7 @@ check_no_template_directives() {
   local dir="$1"
   local found
 
-  found="$(grep -rIlE '__PM__|SvelteKitApp|#if \(|#elseif|#endif' "$dir" \
+  found="$(grep -rIlE '__PM__|__PACKAGE_NAME__|SvelteKitApp|TemplateServer|TemplateClient|#if \(|#elseif|#endif' "$dir" \
     --exclude-dir=node_modules --exclude-dir=.template 2>/dev/null || true)"
 
   if [[ -n "$found" ]]; then
@@ -121,19 +121,19 @@ dotnet new install "$PACKAGE" --debug:custom-hive "$HIVE" >"$WORK/install.log" 2
 pass "template installed"
 
 echo "==> Naming presets"
-for preset in server-client server-client-nodot api-web api-web-nodot; do
+for preset in server-client server-client-nodot api-ui api-ui-nodot; do
   dir="$WORK/$preset"
   new_project "$dir" -n Contoso --no-scaffold-client --naming "$preset"
 
   case "$preset" in
     server-client)
-      server="Contoso.Server"; client="Contoso.Client" ;;
+      server="Contoso.Server"; client="Contoso.Client"; package="contoso-client" ;;
     server-client-nodot)
-      server="ContosoServer"; client="ContosoClient" ;;
-    api-web)
-      server="Contoso.Api"; client="Contoso.Web" ;;
-    api-web-nodot)
-      server="ContosoApi"; client="ContosoWeb" ;;
+      server="ContosoServer"; client="ContosoClient"; package="contoso-client" ;;
+    api-ui)
+      server="Contoso.Api"; client="Contoso.UI"; package="contoso-ui" ;;
+    api-ui-nodot)
+      server="ContosoApi"; client="ContosoUI"; package="contoso-ui" ;;
   esac
 
   assert_file "$dir/$server/$server.csproj"
@@ -143,6 +143,7 @@ for preset in server-client server-client-nodot api-web api-web-nodot; do
   assert_contains "$dir/$server/$server.csproj" "..\\$client\\$client.esproj"
   assert_contains "$dir/Contoso.sln" "\"$server\", \"$server\\$server.csproj\""
   assert_contains "$dir/Contoso.sln" "\"$client\", \"$client\\$client.esproj\""
+  assert_contains "$dir/$client/package.json" "\"name\": \"$package\""
   assert_contains "$dir/$client/package.json" '"build": "vite build"'
   assert_contains "$dir/$client/vite.config.js" "fallback: '200.html'"
   assert_contains "$dir/$client/src/routes/+layout.js" 'ssr = false'
@@ -154,6 +155,41 @@ for preset in server-client server-client-nodot api-web api-web-nodot; do
   check_no_template_directives "$dir"
   pass "$preset"
 done
+
+echo "==> Explicit project names"
+dir="$WORK/explicit"
+new_project "$dir" -n Bank --no-scaffold-client \
+  --server-name BankServer --client-name BankFrontend
+
+assert_file "$dir/BankServer/BankServer.csproj"
+assert_file "$dir/BankFrontend/BankFrontend.esproj"
+assert_file "$dir/Bank.sln"
+assert_contains "$dir/BankServer/BankServer.csproj" '<SpaRoot>..\BankFrontend</SpaRoot>'
+assert_contains "$dir/BankServer/BankServer.csproj" '..\BankFrontend\BankFrontend.esproj'
+assert_contains "$dir/Bank.sln" '"BankServer", "BankServer\BankServer.csproj"'
+assert_contains "$dir/Bank.sln" '"BankFrontend", "BankFrontend\BankFrontend.esproj"'
+assert_contains "$dir/BankFrontend/package.json" '"name": "bank-frontend"'
+assert_no_file "$dir/Bank.Server"
+assert_no_file "$dir/Bank.Client"
+check_json_files "$dir"
+check_no_template_directives "$dir"
+pass "explicit server and client names"
+
+echo "==> Explicit name with preset fallback"
+dir="$WORK/server-only"
+new_project "$dir" -n Bank --no-scaffold-client --server-name BankServer
+assert_file "$dir/BankServer/BankServer.csproj"
+assert_file "$dir/Bank.Client/Bank.Client.esproj"
+assert_contains "$dir/Bank.Client/package.json" '"name": "bank-client"'
+
+dir="$WORK/client-only"
+new_project "$dir" -n Bank --no-scaffold-client --client-name BankFrontend
+assert_file "$dir/Bank.Server/Bank.Server.csproj"
+assert_file "$dir/BankFrontend/BankFrontend.esproj"
+assert_contains "$dir/BankFrontend/package.json" '"name": "bank-frontend"'
+check_json_files "$dir"
+check_no_template_directives "$dir"
+pass "single override keeps the other project from the preset"
 
 echo "==> Defaults"
 dir="$WORK/defaults"
@@ -167,6 +203,7 @@ assert_file "$dir/Contoso.Client/vite.config.js"
 assert_no_file "$dir/Contoso.Client/vite.config.ts"
 assert_no_file "$dir/Contoso.Client/tsconfig.json"
 assert_file "$dir/Contoso.Client/jsconfig.json"
+assert_contains "$dir/Contoso.Client/package.json" '"name": "contoso-client"'
 assert_not_contains "$dir/Contoso.Client/package.json" '"typescript"'
 assert_not_contains "$dir/Contoso.Client/src/routes/+layout.svelte" 'lang="ts"'
 assert_contains "$dir/Contoso.Server/Properties/launchSettings.json" '"https"'
@@ -176,7 +213,7 @@ pass "minimal API, JavaScript, HTTPS"
 echo "==> Full options"
 dir="$WORK/full"
 new_project "$dir" -n Fabrikam --no-scaffold-client \
-  --typescript --tailwind --controllers --no-https --slnx \
+  --typescript -tw --controllers --no-https --slnx \
   --package-manager pnpm --spa-port 5555
 
 assert_file "$dir/Fabrikam.slnx"
@@ -191,6 +228,8 @@ assert_file "$dir/Fabrikam.Client/src/lib/index.ts"
 assert_file "$dir/Fabrikam.Client/vite.config.ts"
 assert_no_file "$dir/Fabrikam.Client/vite.config.js"
 assert_file "$dir/Fabrikam.Client/.vscode/settings.json"
+assert_contains "$dir/Fabrikam.Client/package.json" '"name": "fabrikam-client"'
+assert_contains "$dir/Fabrikam.Client/package.json" '"#lib": "./src/lib/index.js"'
 assert_contains "$dir/Fabrikam.Client/package.json" '"@types/node"'
 assert_contains "$dir/Fabrikam.Client/package.json" '"@tailwindcss/vite"'
 assert_contains "$dir/Fabrikam.Client/package.json" '"typescript"'
@@ -306,6 +345,52 @@ status="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$asset")
 cleanup_runtime
 pid=""
 pass "published app serves SPA, deep links, assets, and the weather API"
+
+echo "==> Client refresh (JavaScript)"
+dir="$WORK/refresh-js"
+new_project "$dir" -n RefreshJs --allow-scripts no --no-https
+(
+  cd "$dir"
+  node .template/refresh-client.mjs
+) >"$WORK/refresh-js.log" 2>&1 \
+  || { tail -80 "$WORK/refresh-js.log" >&2; fail "JavaScript client refresh failed"; }
+
+assert_file "$dir/RefreshJs.Client/jsconfig.json"
+assert_contains "$dir/RefreshJs.Client/jsconfig.json" 'vite.config.js'
+assert_no_file "$dir/RefreshJs.Client/tsconfig.json"
+assert_no_file "$dir/RefreshJs.Client/vite.config.ts"
+assert_file "$dir/RefreshJs.Client/.npmrc"
+assert_file "$dir/RefreshJs.Client/src/app.html"
+assert_file "$dir/RefreshJs.Client/static/robots.txt"
+assert_file "$dir/RefreshJs.Client/src/lib/index.js"
+assert_contains "$dir/RefreshJs.Client/package.json" '"start": "vite dev"'
+assert_contains "$dir/RefreshJs.Client/package.json" '"name": "refresh-js-client"'
+assert_no_file "$dir/.template"
+pass "JavaScript refresh keeps jsconfig.json, .npmrc, app.html, robots.txt, and start"
+
+echo "==> Client refresh (TypeScript)"
+dir="$WORK/refresh-ts"
+new_project "$dir" -n RefreshTs --allow-scripts no --no-https --typescript -tw
+(
+  cd "$dir"
+  node .template/refresh-client.mjs
+) >"$WORK/refresh-ts.log" 2>&1 \
+  || { tail -80 "$WORK/refresh-ts.log" >&2; fail "TypeScript client refresh failed"; }
+
+assert_file "$dir/RefreshTs.Client/tsconfig.json"
+assert_contains "$dir/RefreshTs.Client/tsconfig.json" 'vite.config.ts'
+assert_no_file "$dir/RefreshTs.Client/jsconfig.json"
+assert_no_file "$dir/RefreshTs.Client/vite.config.js"
+assert_file "$dir/RefreshTs.Client/.npmrc"
+assert_file "$dir/RefreshTs.Client/src/app.d.ts"
+assert_file "$dir/RefreshTs.Client/src/lib/index.ts"
+assert_contains "$dir/RefreshTs.Client/package.json" '"start": "vite dev"'
+assert_contains "$dir/RefreshTs.Client/package.json" '"name": "refresh-ts-client"'
+assert_contains "$dir/RefreshTs.Client/package.json" '"#lib": "./src/lib/index.js"'
+assert_contains "$dir/RefreshTs.Client/package.json" '"@types/node"'
+assert_contains "$dir/RefreshTs.Client/src/routes/+layout.svelte" 'lang="ts"'
+assert_no_file "$dir/.template"
+pass "TypeScript refresh keeps tsconfig.json, .npmrc, app.d.ts, and the TS layout"
 
 echo
 echo "All checks passed."

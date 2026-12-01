@@ -9,6 +9,14 @@
       "persistenceScope": "templateGroup"
     },
     {
+      "id": "ServerName",
+      "isVisible": true
+    },
+    {
+      "id": "ClientName",
+      "isVisible": true
+    },
+    {
       "id": "UseTypeScript",
       "isVisible": true,
       "persistenceScope": "templateGroup"

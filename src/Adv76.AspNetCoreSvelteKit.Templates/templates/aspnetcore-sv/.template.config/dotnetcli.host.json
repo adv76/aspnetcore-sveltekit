@@ -5,12 +5,21 @@
       "longName": "naming",
       "shortName": ""
     },
+    "ServerName": {
+      "longName": "server-name",
+      "shortName": "sn"
+    },
+    "ClientName": {
+      "longName": "client-name",
+      "shortName": "cn"
+    },
     "UseTypeScript": {
       "longName": "typescript",
       "shortName": "ts"
     },
     "UseTailwind": {
-      "longName": "tailwind"
+      "longName": "tailwind",
+      "shortName": "tw"
     },
     "UseControllers": {
       "longName": "controllers"

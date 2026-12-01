@@ -19,6 +19,14 @@
     "language": "C#",
     "type": "project"
   },
+  "forms": {
+    "projectName": {
+      "identifier": "safe_namespace"
+    },
+    "packageName": {
+      "identifier": "kebabCase"
+    }
+  },
   "symbols": {
     "HostIdentifier": {
       "type": "bind",
@@ -39,14 +47,147 @@
           "description": "MyAppServer and MyAppClient"
         },
         {
-          "choice": "api-web",
-          "description": "MyApp.Api and MyApp.Web"
+          "choice": "api-ui",
+          "description": "MyApp.Api and MyApp.UI"
         },
         {
-          "choice": "api-web-nodot",
-          "description": "MyAppApi and MyAppWeb"
+          "choice": "api-ui-nodot",
+          "description": "MyAppApi and MyAppUI"
         }
       ]
+    },
+    "ServerName": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "",
+      "description": "Explicit ASP.NET Core server project name. Defaults to the --naming preset."
+    },
+    "ClientName": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "",
+      "description": "Explicit SvelteKit client project name. Defaults to the --naming preset."
+    },
+    "NameForProjects": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "projectName"
+    },
+    "ServerSuffix": {
+      "type": "generated",
+      "generator": "switch",
+      "parameters": {
+        "cases": [
+          {
+            "condition": "(NamingPreset == \"server-client\")",
+            "value": ".Server"
+          },
+          {
+            "condition": "(NamingPreset == \"server-client-nodot\")",
+            "value": "Server"
+          },
+          {
+            "condition": "(NamingPreset == \"api-ui\")",
+            "value": ".Api"
+          },
+          {
+            "condition": "",
+            "value": "Api"
+          }
+        ]
+      }
+    },
+    "ClientSuffix": {
+      "type": "generated",
+      "generator": "switch",
+      "parameters": {
+        "cases": [
+          {
+            "condition": "(NamingPreset == \"server-client\")",
+            "value": ".Client"
+          },
+          {
+            "condition": "(NamingPreset == \"server-client-nodot\")",
+            "value": "Client"
+          },
+          {
+            "condition": "(NamingPreset == \"api-ui\")",
+            "value": ".UI"
+          },
+          {
+            "condition": "",
+            "value": "UI"
+          }
+        ]
+      }
+    },
+    "PresetServerName": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          {
+            "type": "ref",
+            "value": "NameForProjects"
+          },
+          {
+            "type": "ref",
+            "value": "ServerSuffix"
+          }
+        ]
+      }
+    },
+    "PresetClientName": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          {
+            "type": "ref",
+            "value": "NameForProjects"
+          },
+          {
+            "type": "ref",
+            "value": "ClientSuffix"
+          }
+        ]
+      }
+    },
+    "ServerNameOrPreset": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "ServerName",
+        "fallbackVariableName": "PresetServerName"
+      }
+    },
+    "ClientNameOrPreset": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "ClientName",
+        "fallbackVariableName": "PresetClientName"
+      }
+    },
+    "ServerProjectName": {
+      "type": "derived",
+      "valueSource": "ServerNameOrPreset",
+      "valueTransform": "projectName",
+      "replaces": "TemplateServer",
+      "fileRename": "TemplateServer"
+    },
+    "ClientProjectName": {
+      "type": "derived",
+      "valueSource": "ClientNameOrPreset",
+      "valueTransform": "projectName",
+      "replaces": "TemplateClient",
+      "fileRename": "TemplateClient"
+    },
+    "ClientPackageName": {
+      "type": "derived",
+      "valueSource": "ClientNameOrPreset",
+      "valueTransform": "packageName",
+      "replaces": "__PACKAGE_NAME__"
     },
     "UseTypeScript": {
       "type": "parameter",
@@ -164,6 +305,32 @@
       "replaces": "5501"
     }
   },
+  "specialCustomOperations": {
+    "**/*.svelte": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "//#if"
+            ],
+            "else": [
+              "//#else"
+            ],
+            "elseif": [
+              "//#elseif"
+            ],
+            "endif": [
+              "//#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    }
+  },
   "sources": [
     {
       "source": "./",
@@ -175,55 +342,34 @@
       ],
       "modifiers": [
         {
-          "condition": "(NamingPreset == \"server-client-nodot\")",
-          "rename": {
-            "SvelteKitApp.Server": "SvelteKitAppServer",
-            "SvelteKitApp.Client": "SvelteKitAppClient"
-          }
-        },
-        {
-          "condition": "(NamingPreset == \"api-web\")",
-          "rename": {
-            "SvelteKitApp.Server": "SvelteKitApp.Api",
-            "SvelteKitApp.Client": "SvelteKitApp.Web"
-          }
-        },
-        {
-          "condition": "(NamingPreset == \"api-web-nodot\")",
-          "rename": {
-            "SvelteKitApp.Server": "SvelteKitAppApi",
-            "SvelteKitApp.Client": "SvelteKitAppWeb"
-          }
-        },
-        {
           "condition": "(!UseControllers)",
           "exclude": [
-            "SvelteKitApp.Server/Controllers/**"
+            "TemplateServer/Controllers/**"
           ]
         },
         {
           "condition": "(!UseTypeScript)",
           "exclude": [
-            "SvelteKitApp.Client/vite.config.ts",
-            "SvelteKitApp.Client/tsconfig.json",
-            "SvelteKitApp.Client/src/app.d.ts",
-            "SvelteKitApp.Client/src/lib/index.ts",
-            "SvelteKitApp.Client/src/routes/+layout.ts"
+            "TemplateClient/vite.config.ts",
+            "TemplateClient/tsconfig.json",
+            "TemplateClient/src/app.d.ts",
+            "TemplateClient/src/lib/index.ts",
+            "TemplateClient/src/routes/+layout.ts"
           ]
         },
         {
           "condition": "(UseTypeScript)",
           "exclude": [
-            "SvelteKitApp.Client/vite.config.js",
-            "SvelteKitApp.Client/jsconfig.json",
-            "SvelteKitApp.Client/src/lib/index.js",
-            "SvelteKitApp.Client/src/routes/+layout.js"
+            "TemplateClient/vite.config.js",
+            "TemplateClient/jsconfig.json",
+            "TemplateClient/src/lib/index.js",
+            "TemplateClient/src/routes/+layout.js"
           ]
         },
         {
           "condition": "(!UseTailwind)",
           "exclude": [
-            "SvelteKitApp.Client/.vscode/settings.json"
+            "TemplateClient/.vscode/settings.json"
           ]
         }
       ]
@@ -257,36 +403,10 @@
       "condition": "(HostIdentifier == \"dotnetcli\") && UseSlnx"
     },
     {
-      "path": "SvelteKitApp.Server/SvelteKitApp.Server.csproj",
-      "condition": "(NamingPreset == \"server-client\")"
+      "path": "TemplateServer/TemplateServer.csproj"
     },
     {
-      "path": "SvelteKitAppServer/SvelteKitAppServer.csproj",
-      "condition": "(NamingPreset == \"server-client-nodot\")"
-    },
-    {
-      "path": "SvelteKitApp.Api/SvelteKitApp.Api.csproj",
-      "condition": "(NamingPreset == \"api-web\")"
-    },
-    {
-      "path": "SvelteKitAppApi/SvelteKitAppApi.csproj",
-      "condition": "(NamingPreset == \"api-web-nodot\")"
-    },
-    {
-      "path": "SvelteKitApp.Client/SvelteKitApp.Client.esproj",
-      "condition": "(NamingPreset == \"server-client\")"
-    },
-    {
-      "path": "SvelteKitAppClient/SvelteKitAppClient.esproj",
-      "condition": "(NamingPreset == \"server-client-nodot\")"
-    },
-    {
-      "path": "SvelteKitApp.Web/SvelteKitApp.Web.esproj",
-      "condition": "(NamingPreset == \"api-web\")"
-    },
-    {
-      "path": "SvelteKitAppWeb/SvelteKitAppWeb.esproj",
-      "condition": "(NamingPreset == \"api-web-nodot\")"
+      "path": "TemplateClient/TemplateClient.esproj"
     }
   ],
   "postActions": [

@@ -147,16 +147,59 @@ function run(command, args, cwd, timeout = timeoutMs) {
 	}
 }
 
-function copyIfExists(sourceDir, targetDir, relativePath) {
-	const source = path.join(sourceDir, relativePath);
+function copyTree(sourceDir, targetDir, relative = '') {
+	const skipDirectories = new Set(['node_modules', '.svelte-kit', 'build', '.template']);
+	const skipFiles = new Set([
+		'package.json',
+		'package-lock.json',
+		'pnpm-lock.yaml',
+		'yarn.lock',
+		'bun.lockb',
+		'bun.lock'
+	]);
 
-	if (!fs.existsSync(source)) {
-		return;
+	for (const entry of fs.readdirSync(path.join(sourceDir, relative), { withFileTypes: true })) {
+		const relativePath = path.join(relative, entry.name);
+
+		if (entry.isDirectory()) {
+			if (!skipDirectories.has(entry.name)) {
+				fs.mkdirSync(path.join(targetDir, relativePath), { recursive: true });
+				copyTree(sourceDir, targetDir, relativePath);
+			}
+		} else if (entry.isFile() && !skipFiles.has(entry.name)) {
+			const target = path.join(targetDir, relativePath);
+			fs.mkdirSync(path.dirname(target), { recursive: true });
+			fs.copyFileSync(path.join(sourceDir, relativePath), target);
+		}
+	}
+}
+
+function mergePackageJson(templatePackage, freshPackage, typescript) {
+	const merged = {
+		...freshPackage,
+		name: templatePackage.name || freshPackage.name
+	};
+
+	// Keep the template's scripts and add anything new from sv create.
+	merged.scripts = { ...templatePackage.scripts, ...freshPackage.scripts };
+	// Keep the template's dependency set, but prefer the versions sv create chose.
+	merged.dependencies = { ...templatePackage.dependencies, ...freshPackage.dependencies };
+	merged.devDependencies = {
+		...(templatePackage.devDependencies || {}),
+		...(freshPackage.devDependencies || {})
+	};
+	// sv create owns the #lib alias for the selected language; keep any other
+	// template aliases as well.
+	merged.imports = {
+		...(templatePackage.imports || {}),
+		...(freshPackage.imports || {})
+	};
+
+	if (typescript) {
+		merged.devDependencies['@types/node'] ??= '^24.10.0';
 	}
 
-	const target = path.join(targetDir, relativePath);
-	fs.mkdirSync(path.dirname(target), { recursive: true });
-	fs.copyFileSync(source, target);
+	return merged;
 }
 
 function main() {
@@ -256,45 +299,31 @@ function main() {
 
 	run(npx, svArgs, root);
 
-	const filesToCopy = [
-		'vite.config.ts',
-		'vite.config.js',
-		'src/routes/+layout.svelte',
-		'src/routes/+layout.ts',
-		'src/routes/+layout.js',
-		'src/routes/+page.svelte',
-		'src/routes/layout.css',
-		'.vscode/extensions.json',
-		'.vscode/settings.json'
-	];
-
-	for (const relativePath of filesToCopy) {
-		copyIfExists(clientDir, newDir, relativePath);
-	}
+	// Copy every template-owned client file over the fresh scaffold. The
+	// template owns the SPA wiring, routes, Tailwind setup, VS Code files,
+	// .npmrc, .gitignore, app.html, robots.txt, jsconfig/tsconfig, and the
+	// .esproj. package.json is merged separately below.
+	copyTree(clientDir, newDir);
 
 	if (typescript) {
 		fs.rmSync(path.join(newDir, 'vite.config.js'), { force: true });
+		fs.rmSync(path.join(newDir, 'jsconfig.json'), { force: true });
+		fs.rmSync(path.join(newDir, 'src', 'lib', 'index.js'), { force: true });
 		fs.rmSync(path.join(newDir, 'src', 'routes', '+layout.js'), { force: true });
 	} else {
 		fs.rmSync(path.join(newDir, 'vite.config.ts'), { force: true });
+		fs.rmSync(path.join(newDir, 'tsconfig.json'), { force: true });
+		fs.rmSync(path.join(newDir, 'src', 'app.d.ts'), { force: true });
+		fs.rmSync(path.join(newDir, 'src', 'lib', 'index.ts'), { force: true });
 		fs.rmSync(path.join(newDir, 'src', 'routes', '+layout.ts'), { force: true });
 	}
 
-	fs.copyFileSync(
-		path.join(clientDir, `${clientName}.esproj`),
-		path.join(newDir, `${clientName}.esproj`)
-	);
-
 	const refreshedPackagePath = path.join(newDir, 'package.json');
-	const refreshedPackage = JSON.parse(readText(refreshedPackagePath));
-	refreshedPackage.name =
-		packageJson.name ||
-		clientName.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
-
-	if (typescript) {
-		refreshedPackage.devDependencies ??= {};
-		refreshedPackage.devDependencies['@types/node'] ??= '^24.10.0';
-	}
+	const refreshedPackage = mergePackageJson(
+		packageJson,
+		JSON.parse(readText(refreshedPackagePath)),
+		typescript
+	);
 
 	writeText(refreshedPackagePath, `${JSON.stringify(refreshedPackage, null, '\t')}\n`);
 
@@ -302,10 +331,25 @@ function main() {
 		fail('The refreshed scaffold is missing @sveltejs/kit.');
 	}
 
+	if (refreshedPackage.scripts?.start !== 'vite dev') {
+		fail('The refreshed client is missing the start script.');
+	}
+
+	if (!fs.existsSync(path.join(newDir, '.npmrc'))) {
+		fail('The refreshed client is missing .npmrc.');
+	}
+
 	const viteFile = path.join(newDir, typescript ? 'vite.config.ts' : 'vite.config.js');
 
 	if (!fs.existsSync(viteFile) || !readText(viteFile).includes("fallback: '200.html'")) {
 		fail('The refreshed client is missing the SPA fallback configuration.');
+	}
+
+	const configFile = path.join(newDir, typescript ? 'tsconfig.json' : 'jsconfig.json');
+	const viteConfigName = typescript ? 'vite.config.ts' : 'vite.config.js';
+
+	if (!fs.existsSync(configFile) || !readText(configFile).includes(viteConfigName)) {
+		fail(`The refreshed client has an invalid ${path.basename(configFile)}.`);
 	}
 
 	const layoutFile = path.join(
