@@ -36,23 +36,33 @@
       "type": "parameter",
       "datatype": "choice",
       "defaultValue": "server-client",
-      "description": "How the server and client projects are named.",
+      "displayName": "Naming preset",
+      "description": "How the server and client projects are named. Choose custom to require both names.",
       "choices": [
         {
           "choice": "server-client",
+          "displayName": "Server/Client (MyApp.Server, MyApp.Client)",
           "description": "MyApp.Server and MyApp.Client"
         },
         {
           "choice": "server-client-nodot",
+          "displayName": "ServerClient (MyAppServer, MyAppClient)",
           "description": "MyAppServer and MyAppClient"
         },
         {
           "choice": "api-ui",
+          "displayName": "Api/UI (MyApp.Api, MyApp.UI)",
           "description": "MyApp.Api and MyApp.UI"
         },
         {
           "choice": "api-ui-nodot",
+          "displayName": "ApiUi (MyAppApi, MyAppUI)",
           "description": "MyAppApi and MyAppUI"
+        },
+        {
+          "choice": "custom",
+          "displayName": "Custom (both names required)",
+          "description": "Use the server name and client name below (both required)"
         }
       ]
     },
@@ -60,13 +70,51 @@
       "type": "parameter",
       "datatype": "text",
       "defaultValue": "",
-      "description": "Explicit ASP.NET Core server project name. Defaults to the --naming preset."
+      "displayName": "Server name override",
+      "isRequired": "(NamingPreset == \"custom\")",
+      "description": "Overrides the server project name. Required when the naming preset is Custom."
     },
     "ClientName": {
       "type": "parameter",
       "datatype": "text",
       "defaultValue": "",
-      "description": "Explicit SvelteKit client project name. Defaults to the --naming preset."
+      "displayName": "Client name override",
+      "isRequired": "(NamingPreset == \"custom\")",
+      "description": "Overrides the client project name. Required when the naming preset is Custom."
+    },
+    "ServerNameTrimmed": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "ServerName",
+        "steps": [
+          {
+            "regex": "^\\s+",
+            "replacement": ""
+          },
+          {
+            "regex": "\\s+$",
+            "replacement": ""
+          }
+        ]
+      }
+    },
+    "ClientNameTrimmed": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "ClientName",
+        "steps": [
+          {
+            "regex": "^\\s+",
+            "replacement": ""
+          },
+          {
+            "regex": "\\s+$",
+            "replacement": ""
+          }
+        ]
+      }
     },
     "NameForProjects": {
       "type": "derived",
@@ -91,6 +139,10 @@
             "value": ".Api"
           },
           {
+            "condition": "(NamingPreset == \"custom\")",
+            "value": ".Server"
+          },
+          {
             "condition": "",
             "value": "Api"
           }
@@ -113,6 +165,10 @@
           {
             "condition": "(NamingPreset == \"api-ui\")",
             "value": ".UI"
+          },
+          {
+            "condition": "(NamingPreset == \"custom\")",
+            "value": ".Client"
           },
           {
             "condition": "",
@@ -157,7 +213,7 @@
       "type": "generated",
       "generator": "coalesce",
       "parameters": {
-        "sourceVariableName": "ServerName",
+        "sourceVariableName": "ServerNameTrimmed",
         "fallbackVariableName": "PresetServerName"
       }
     },
@@ -165,7 +221,7 @@
       "type": "generated",
       "generator": "coalesce",
       "parameters": {
-        "sourceVariableName": "ClientName",
+        "sourceVariableName": "ClientNameTrimmed",
         "fallbackVariableName": "PresetClientName"
       }
     },
@@ -193,42 +249,42 @@
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
+      "displayName": "Use TypeScript",
       "description": "Use TypeScript instead of JavaScript for the SvelteKit client."
     },
     "UseTailwind": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
+      "displayName": "Use Tailwind CSS",
       "description": "Add Tailwind CSS to the SvelteKit client."
     },
     "UseControllers": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
+      "displayName": "Use controllers",
       "description": "Use MVC controllers instead of minimal APIs."
     },
     "NoHttps": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
+      "displayName": "Disable HTTPS",
       "description": "Configure the app for HTTP only."
-    },
-    "UseSlnx": {
-      "type": "parameter",
-      "datatype": "bool",
-      "defaultValue": "false",
-      "description": "Create a .slnx solution instead of a .sln solution."
     },
     "NoScaffoldClient": {
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
+      "displayName": "Skip client refresh",
       "description": "Keep the bundled SvelteKit scaffold and skip the sv create refresh."
     },
     "PackageManager": {
       "type": "parameter",
       "datatype": "choice",
       "defaultValue": "npm",
+      "displayName": "Package manager",
       "description": "Package manager for the SvelteKit client.",
       "replaces": "__PM__",
       "choices": [
@@ -241,6 +297,7 @@
     "SpaPort": {
       "type": "parameter",
       "datatype": "string",
+      "displayName": "Vite dev server port",
       "description": "Vite dev server port. A free port is generated when omitted."
     },
     "SpaPortGenerated": {
@@ -263,6 +320,7 @@
     "KestrelHttpPort": {
       "type": "parameter",
       "datatype": "integer",
+      "displayName": "Web server HTTP port",
       "description": "HTTP port for the ASP.NET Core server. A free port is generated when omitted."
     },
     "KestrelHttpPortGenerated": {
@@ -285,6 +343,7 @@
     "KestrelHttpsPort": {
       "type": "parameter",
       "datatype": "integer",
+      "displayName": "Web server HTTPS port",
       "description": "HTTPS port for the ASP.NET Core server. A free port is generated when omitted."
     },
     "KestrelHttpsPortGenerated": {
@@ -303,6 +362,16 @@
         "fallbackVariableName": "KestrelHttpsPortGenerated"
       },
       "replaces": "5501"
+    },
+    "ServerNameCannotBeBlank": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": "(NamingPreset == \"custom\" && ServerName == \"\")"
+    },
+    "ClientNameCannotBeBlank": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": "(NamingPreset == \"custom\" && ClientName == \"\")"
     }
   },
   "specialCustomOperations": {
@@ -377,12 +446,7 @@
     {
       "source": "./solution/sln",
       "target": "./",
-      "condition": "(HostIdentifier == \"dotnetcli\") && !UseSlnx"
-    },
-    {
-      "source": "./solution/slnx",
-      "target": "./",
-      "condition": "(HostIdentifier == \"dotnetcli\") && UseSlnx"
+      "condition": "(HostIdentifier == \"dotnetcli\")"
     },
     {
       "source": "./scripts",
@@ -396,11 +460,7 @@
   "primaryOutputs": [
     {
       "path": "SvelteKitApp.sln",
-      "condition": "(HostIdentifier == \"dotnetcli\") && !UseSlnx"
-    },
-    {
-      "path": "SvelteKitApp.slnx",
-      "condition": "(HostIdentifier == \"dotnetcli\") && UseSlnx"
+      "condition": "(HostIdentifier == \"dotnetcli\")"
     },
     {
       "path": "TemplateServer/TemplateServer.csproj"

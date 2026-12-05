@@ -175,6 +175,68 @@ check_json_files "$dir"
 check_no_template_directives "$dir"
 pass "explicit server and client names"
 
+echo "==> Custom naming preset"
+dir="$WORK/custom"
+new_project "$dir" -n Bank --no-scaffold-client \
+  --naming custom --server-name BankServer --client-name BankFrontend
+
+assert_file "$dir/BankServer/BankServer.csproj"
+assert_file "$dir/BankFrontend/BankFrontend.esproj"
+assert_file "$dir/Bank.sln"
+assert_contains "$dir/BankServer/BankServer.csproj" '<SpaRoot>..\BankFrontend</SpaRoot>'
+assert_contains "$dir/BankServer/BankServer.csproj" '..\BankFrontend\BankFrontend.esproj'
+assert_contains "$dir/Bank.sln" '"BankServer", "BankServer\BankServer.csproj"'
+assert_contains "$dir/Bank.sln" '"BankFrontend", "BankFrontend\BankFrontend.esproj"'
+assert_contains "$dir/BankFrontend/package.json" '"name": "bank-frontend"'
+check_json_files "$dir"
+check_no_template_directives "$dir"
+pass "custom naming uses both names"
+
+echo "==> Custom naming requires both names"
+dir="$WORK/custom-missing"
+status=0
+dotnet new aspnetcore-sv -o "$dir" --debug:custom-hive "$HIVE" -n Bank --no-scaffold-client \
+  --naming custom --server-name BankServer >"$WORK/custom-missing.log" 2>&1 || status=$?
+if [[ $status -eq 0 ]]; then
+  cat "$WORK/custom-missing.log" >&2
+  fail "custom naming accepted a missing client name"
+fi
+grep -qi 'client' "$WORK/custom-missing.log" \
+  || { cat "$WORK/custom-missing.log" >&2; fail "missing-name error did not mention the client name"; }
+
+dir="$WORK/custom-blank"
+status=0
+dotnet new aspnetcore-sv -o "$dir" --debug:custom-hive "$HIVE" -n Bank --no-scaffold-client \
+  --naming custom --server-name BankServer --client-name "" >"$WORK/custom-blank.log" 2>&1 || status=$?
+if [[ $status -eq 0 ]]; then
+  cat "$WORK/custom-blank.log" >&2
+  fail "custom naming accepted a blank client name"
+fi
+grep -q 'ClientNameCannotBeBlank' "$WORK/custom-blank.log" \
+  || { cat "$WORK/custom-blank.log" >&2; fail "blank-name error did not mention ClientNameCannotBeBlank"; }
+pass "custom naming rejects a blank client name"
+
+echo "==> Custom names are trimmed"
+dir="$WORK/custom-trimmed"
+new_project "$dir" -n Bank --no-scaffold-client \
+  --naming custom --server-name " BankServer " --client-name " BankFrontend "
+assert_file "$dir/BankServer/BankServer.csproj"
+assert_file "$dir/BankFrontend/BankFrontend.esproj"
+assert_contains "$dir/BankFrontend/package.json" '"name": "bank-frontend"'
+pass "surrounding whitespace is trimmed from custom names"
+
+echo "==> Whitespace-only custom names fall back"
+dir="$WORK/custom-whitespace"
+new_project "$dir" -n Bank --no-scaffold-client \
+  --naming custom --server-name "   " --client-name "   "
+assert_file "$dir/Bank.Server/Bank.Server.csproj"
+assert_file "$dir/Bank.Client/Bank.Client.esproj"
+assert_contains "$dir/Bank.Server/Bank.Server.csproj" '<SpaRoot>..\Bank.Client</SpaRoot>'
+assert_contains "$dir/Bank.sln" '"Bank.Server", "Bank.Server\Bank.Server.csproj"'
+assert_contains "$dir/Bank.sln" '"Bank.Client", "Bank.Client\Bank.Client.esproj"'
+assert_contains "$dir/Bank.Client/package.json" '"name": "bank-client"'
+pass "whitespace-only custom names fall back to .Server and .Client"
+
 echo "==> Explicit name with preset fallback"
 dir="$WORK/server-only"
 new_project "$dir" -n Bank --no-scaffold-client --server-name BankServer
@@ -213,13 +275,12 @@ pass "minimal API, JavaScript, HTTPS"
 echo "==> Full options"
 dir="$WORK/full"
 new_project "$dir" -n Fabrikam --no-scaffold-client \
-  --typescript -tw --controllers --no-https --slnx \
+  --typescript -tw --controllers --no-https \
   --package-manager pnpm --spa-port 5555
 
-assert_file "$dir/Fabrikam.slnx"
-assert_no_file "$dir/Fabrikam.sln"
-assert_contains "$dir/Fabrikam.slnx" 'Fabrikam.Server/Fabrikam.Server.csproj'
-assert_contains "$dir/Fabrikam.slnx" 'Fabrikam.Client/Fabrikam.Client.esproj'
+assert_file "$dir/Fabrikam.sln"
+assert_contains "$dir/Fabrikam.sln" 'Fabrikam.Server\Fabrikam.Server.csproj'
+assert_contains "$dir/Fabrikam.sln" 'Fabrikam.Client\Fabrikam.Client.esproj'
 
 assert_file "$dir/Fabrikam.Client/tsconfig.json"
 assert_no_file "$dir/Fabrikam.Client/jsconfig.json"
@@ -258,7 +319,7 @@ assert_contains "$dir/Fabrikam.Server/Fabrikam.Server.csproj" '<SpaProxyLaunchCo
 
 check_json_files "$dir"
 check_no_template_directives "$dir"
-pass "TypeScript, Tailwind, controllers, HTTP, slnx, pnpm, SPA port"
+pass "TypeScript, Tailwind, controllers, HTTP, pnpm, SPA port"
 
 echo "==> Refresh action is opt-in"
 dir="$WORK/refresh-skipped"

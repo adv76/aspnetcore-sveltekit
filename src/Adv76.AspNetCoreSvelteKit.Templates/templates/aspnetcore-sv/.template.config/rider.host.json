@@ -6,15 +6,65 @@
     {
       "id": "NamingPreset",
       "isVisible": true,
-      "persistenceScope": "templateGroup"
+      "persistenceScope": "templateGroup",
+      "name": {
+        "text": "Naming preset"
+      },
+      "description": {
+        "text": "Choose the project naming convention, or Custom to enter both names."
+      },
+      "choices": [
+        {
+          "id": "server-client",
+          "name": {
+            "text": "Server/Client (MyApp.Server, MyApp.Client)"
+          }
+        },
+        {
+          "id": "server-client-nodot",
+          "name": {
+            "text": "ServerClient (MyAppServer, MyAppClient)"
+          }
+        },
+        {
+          "id": "api-ui",
+          "name": {
+            "text": "Api/UI (MyApp.Api, MyApp.UI)"
+          }
+        },
+        {
+          "id": "api-ui-nodot",
+          "name": {
+            "text": "ApiUi (MyAppApi, MyAppUI)"
+          }
+        },
+        {
+          "id": "custom",
+          "name": {
+            "text": "Custom (both names required)"
+          }
+        }
+      ]
     },
     {
       "id": "ServerName",
-      "isVisible": true
+      "isVisible": true,
+      "name": {
+        "text": "Server name override"
+      },
+      "description": {
+        "text": "Overrides the server project name. Required when the naming preset is Custom."
+      }
     },
     {
       "id": "ClientName",
-      "isVisible": true
+      "isVisible": true,
+      "name": {
+        "text": "Client name override"
+      },
+      "description": {
+        "text": "Overrides the client project name. Required when the naming preset is Custom."
+      }
     },
     {
       "id": "UseTypeScript",
@@ -42,11 +92,15 @@
       "persistenceScope": "templateGroup"
     },
     {
-      "id": "UseSlnx",
+      "id": "NoScaffoldClient",
       "isVisible": false
     },
     {
-      "id": "NoScaffoldClient",
+      "id": "ServerNameCannotBeBlank",
+      "isVisible": false
+    },
+    {
+      "id": "ClientNameCannotBeBlank",
       "isVisible": false
     }
   ]

@@ -65,16 +65,15 @@ TypeScript project must keep `tsconfig.json` pointing at `vite.config.ts`.
 
 | Option | Short | Default | Description |
 | --- | --- | --- | --- |
-| `--naming` | | `server-client` | `server-client`, `server-client-nodot`, `api-ui`, `api-ui-nodot` |
-| `--server-name` | `-sn` | preset | Explicit server project name |
-| `--client-name` | `-cn` | preset | Explicit client project name |
+| `--naming` | | `server-client` | `server-client`, `server-client-nodot`, `api-ui`, `api-ui-nodot`, `custom` |
+| `--server-name` | `-sn` | preset | Override the server project name |
+| `--client-name` | `-cn` | preset | Override the client project name |
 | `--typescript` | `-ts` | off | Use TypeScript instead of JavaScript |
 | `--tailwind` | `-tw` | off | Add Tailwind CSS |
 | `--controllers` | `-c` | off | Use MVC controllers instead of minimal APIs |
 | `--no-https` | | off | Configure the app for HTTP only |
 | `--package-manager` | `-pm` | `npm` | `npm`, `pnpm`, `yarn`, `bun` |
 | `--spa-port` | `-sp` | generated | Vite dev server port (50000-62000) |
-| `--slnx` | `-s` | off | Create a `.slnx` solution instead of `.sln` |
 | `--no-scaffold-client` | | off | Skip the `sv create` refresh |
 
 Naming presets:
@@ -85,17 +84,22 @@ Naming presets:
 | `server-client-nodot` | `MyAppServer` | `MyAppClient` |
 | `api-ui` | `MyApp.Api` | `MyApp.UI` |
 | `api-ui-nodot` | `MyAppApi` | `MyAppUI` |
+| `custom` | `--server-name` | `--client-name` |
 
 Explicit names override the preset. When only one name is supplied, the other project
-still comes from `--naming`. The client's npm package name is the client project name in
-kebab case, so `BankFrontend` becomes `bank-frontend` and `MyApp.UI` becomes `my-app-ui`.
+still comes from `--naming`. Selecting `--naming custom` makes both names required, and
+empty names are rejected. Surrounding whitespace is trimmed before the names are used; a
+name that is only whitespace falls back to `.Server` / `.Client`.
+The client's npm package name is the client project name in kebab case, so
+`BankFrontend` becomes `bank-frontend` and `MyApp.UI` becomes `my-app-ui`.
 
 Examples:
 
 ```bash
 dotnet new aspnetcore-sv -n MyApp --typescript -tw --controllers --package-manager pnpm
-dotnet new aspnetcore-sv -n MyApp --naming api-ui-nodot --no-https --slnx
+dotnet new aspnetcore-sv -n MyApp --naming api-ui-nodot --no-https
 dotnet new aspnetcore-sv -n Bank --server-name BankServer --client-name BankFrontend
+dotnet new aspnetcore-sv -n Bank --naming custom --server-name BankServer --client-name BankFrontend
 dotnet new aspnetcore-sv -n MyApp --spa-port 5173 --allow-scripts yes
 ```
 
@@ -127,9 +131,12 @@ solution and add the projects from the template's `primaryOutputs`; the client u
 bundled scaffold. Run the client's package manager once (or build the solution) to install
 `node_modules`.
 
-Rider reads `.template.config/rider.host.json`; Visual Studio reads
-`.template.config/ide.host.json`. The `.sln`/`.slnx` file is only generated for the
-`dotnet new` CLI, because both IDEs create the solution themselves.
+Rider 2026.3+ reads `.template.config/rider.host.json`; Visual Studio reads
+`.template.config/ide.host.json`. The host files provide the option labels, friendly
+choice names, and hide the internal validation parameters. The labels and choice names
+also live in `template.json`, so builds that ignore host files still show readable names.
+The `.sln` file is only generated for the `dotnet new` CLI, because both IDEs create the
+solution themselves.
 
 ## Repository layout
 
@@ -139,7 +146,7 @@ src/Adv76.AspNetCoreSvelteKit.Templates/
     .template.config/               template.json and host files
     TemplateServer/                 ASP.NET Core project
     TemplateClient/                 bundled SvelteKit project
-    solution/                       .sln / .slnx sources (CLI only)
+    solution/                       .sln source (CLI only)
     scripts/refresh-client.mjs      optional sv create refresh
 tests/run-tests.sh                  integration checks
 ```

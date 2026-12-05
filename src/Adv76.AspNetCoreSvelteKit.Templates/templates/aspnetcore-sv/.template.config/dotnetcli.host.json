@@ -13,6 +13,12 @@
       "longName": "client-name",
       "shortName": "cn"
     },
+    "ServerNameCannotBeBlank": {
+      "isHidden": true
+    },
+    "ClientNameCannotBeBlank": {
+      "isHidden": true
+    },
     "UseTypeScript": {
       "longName": "typescript",
       "shortName": "ts"
@@ -27,9 +33,6 @@
     "NoHttps": {
       "longName": "no-https",
       "shortName": ""
-    },
-    "UseSlnx": {
-      "longName": "slnx"
     },
     "NoScaffoldClient": {
       "longName": "no-scaffold-client",

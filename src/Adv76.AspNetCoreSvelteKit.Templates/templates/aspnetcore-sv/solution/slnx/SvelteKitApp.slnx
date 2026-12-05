@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="TemplateServer/TemplateServer.csproj" />
-  <Project Path="TemplateClient/TemplateClient.esproj" />
-</Solution>
