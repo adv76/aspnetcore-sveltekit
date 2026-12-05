@@ -13,10 +13,27 @@
     <!--#endif -->
   </PropertyGroup>
 
+  <!--
+    Match the ASP.NET Core packages to the targeting pack selected by the installed SDK.
+    This keeps patch versions current without hardcoding them in the template.
+  -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
-    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="10.0.15" />
+    <_AspNetCorePackageVersion Include="@(KnownFrameworkReference->WithMetadataValue('Identity', 'Microsoft.AspNetCore.App')->WithMetadataValue('TargetFramework', '$(TargetFramework)')->'%(TargetingPackVersion)')" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="@(_AspNetCorePackageVersion)" />
+  </ItemGroup>
+
+  <!--#if (Framework == "net8.0") -->
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+  </ItemGroup>
+  <!--#else -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="@(_AspNetCorePackageVersion)" />
+  </ItemGroup>
+  <!--#endif -->
 
   <ItemGroup>
     <ProjectReference Include="..\TemplateClient\TemplateClient.esproj">

@@ -38,6 +38,9 @@
       "longName": "no-scaffold-client",
       "shortName": ""
     },
+    "Framework": {
+      "longName": "framework"
+    },
     "PackageManager": {
       "longName": "package-manager",
       "shortName": "pm"

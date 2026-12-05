@@ -84,6 +84,20 @@ new_project() {
   fi
 }
 
+sdk_supports() {
+  local tfm="$1" major
+  major="${tfm#net}"
+  major="${major%%.*}"
+
+  dotnet --list-sdks | awk -v major="$major" '
+    {
+      split($1, version, ".")
+      if (version[1] + 0 >= major + 0) found = 1
+    }
+    END { exit(found ? 0 : 1) }
+  '
+}
+
 check_no_template_directives() {
   local dir="$1"
   local found
@@ -119,6 +133,13 @@ echo "==> Installing into temporary hive"
 dotnet new install "$PACKAGE" --debug:custom-hive "$HIVE" >"$WORK/install.log" 2>&1 \
   || { cat "$WORK/install.log" >&2; fail "dotnet new install failed"; }
 pass "template installed"
+
+echo "==> Framework option"
+dotnet new aspnetcore-sv --help --debug:custom-hive "$HIVE" >"$WORK/help.log" 2>&1 \
+  || { cat "$WORK/help.log" >&2; fail "template help failed"; }
+grep -q -- '-f, --framework' "$WORK/help.log" \
+  || { cat "$WORK/help.log" >&2; fail "help does not expose -f/--framework"; }
+pass "framework option is exposed as -f/--framework"
 
 echo "==> Naming presets"
 for preset in server-client server-client-nodot api-ui api-ui-nodot; do
@@ -272,6 +293,49 @@ assert_contains "$dir/Contoso.Server/Properties/launchSettings.json" '"https"'
 assert_contains "$dir/Contoso.Client/vite.config.js" 'https: {'
 pass "minimal API, JavaScript, HTTPS"
 
+echo "==> Target frameworks"
+for tfm in net8.0 net9.0 net10.0 net11.0; do
+  case "$tfm" in
+    net8.0) name="Fw80" ;;
+    net9.0) name="Fw90" ;;
+    net10.0) name="Fw100" ;;
+    net11.0) name="Fw110" ;;
+  esac
+
+  dir="$WORK/tfm-$tfm"
+  new_project "$dir" -n "$name" --no-scaffold-client --no-https -f "$tfm"
+
+  project="$dir/$name.Server/$name.Server.csproj"
+  program="$dir/$name.Server/Program.cs"
+
+  assert_contains "$project" "<TargetFramework>$tfm</TargetFramework>"
+  assert_contains "$project" '<PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="@(_AspNetCorePackageVersion)" />'
+  assert_contains "$project" '_AspNetCorePackageVersion Include="@(KnownFrameworkReference'
+
+  if [[ "$tfm" == "net8.0" ]]; then
+    assert_contains "$project" '<PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />'
+    assert_not_contains "$project" 'Microsoft.AspNetCore.OpenApi'
+    assert_contains "$program" 'builder.Services.AddSwaggerGen();'
+    assert_contains "$program" 'app.UseStaticFiles();'
+    assert_contains "$program" 'app.UseSwagger(options => options.RouteTemplate = "openapi/{documentName}.json");'
+    assert_contains "$program" 'app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));'
+    assert_not_contains "$program" 'AddOpenApi'
+    assert_not_contains "$program" 'app.MapStaticAssets();'
+  else
+    assert_contains "$project" '<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="@(_AspNetCorePackageVersion)" />'
+    assert_not_contains "$project" 'Swashbuckle.AspNetCore'
+    assert_contains "$program" 'builder.Services.AddOpenApi();'
+    assert_contains "$program" 'app.MapStaticAssets();'
+    assert_contains "$program" 'app.MapOpenApi();'
+    assert_not_contains "$program" 'AddSwaggerGen'
+    assert_not_contains "$program" 'app.UseStaticFiles();'
+  fi
+
+  check_json_files "$dir"
+  check_no_template_directives "$dir"
+  pass "$tfm"
+done
+
 echo "==> Full options"
 dir="$WORK/full"
 new_project "$dir" -n Fabrikam --no-scaffold-client \
@@ -406,6 +470,43 @@ status="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$asset")
 cleanup_runtime
 pid=""
 pass "published app serves SPA, deep links, assets, and the weather API"
+
+echo "==> Target framework builds"
+for tfm in net8.0 net9.0 net10.0 net11.0; do
+  if ! sdk_supports "$tfm"; then
+    echo "  skip: no SDK for $tfm"
+    continue
+  fi
+
+  case "$tfm" in
+    net8.0) name="Build80" ;;
+    net9.0) name="Build90" ;;
+    net10.0) name="Build100" ;;
+    net11.0) name="Build110" ;;
+  esac
+
+  dir="$WORK/build-$tfm"
+  new_project "$dir" -n "$name" --no-scaffold-client --no-https -f "$tfm"
+
+  timeout 900 dotnet build "$dir/$name.Server/$name.Server.csproj" -c Release \
+    -p:BuildProjectReferences=false >"$WORK/build-$tfm.log" 2>&1 \
+    || { tail -60 "$WORK/build-$tfm.log" >&2; fail "$tfm build failed"; }
+
+  assets="$dir/$name.Server/obj/project.assets.json"
+  assert_file "$assets"
+  major_minor="${tfm#net}"
+  assert_contains "$assets" "Microsoft.AspNetCore.SpaProxy/$major_minor."
+
+  if [[ "$tfm" == "net8.0" ]]; then
+    assert_contains "$assets" 'Swashbuckle.AspNetCore/10.3.1'
+    assert_not_contains "$assets" 'Microsoft.AspNetCore.OpenApi/'
+  else
+    assert_contains "$assets" "Microsoft.AspNetCore.OpenApi/$major_minor."
+    assert_not_contains "$assets" 'Swashbuckle.AspNetCore/'
+  fi
+
+  pass "$tfm build"
+done
 
 echo "==> Client refresh (JavaScript)"
 dir="$WORK/refresh-js"

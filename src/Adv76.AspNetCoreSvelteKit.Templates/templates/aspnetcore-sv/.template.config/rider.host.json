@@ -67,6 +67,43 @@
       }
     },
     {
+      "id": "Framework",
+      "isVisible": true,
+      "persistenceScope": "templateGroup",
+      "name": {
+        "text": "Target framework"
+      },
+      "description": {
+        "text": "The .NET target framework for the server project. .NET 11 requires the .NET 11 SDK."
+      },
+      "choices": [
+        {
+          "id": "net10.0",
+          "name": {
+            "text": ".NET 10 (LTS, default)"
+          }
+        },
+        {
+          "id": "net11.0",
+          "name": {
+            "text": ".NET 11 (STS)"
+          }
+        },
+        {
+          "id": "net9.0",
+          "name": {
+            "text": ".NET 9 (out of support)"
+          }
+        },
+        {
+          "id": "net8.0",
+          "name": {
+            "text": ".NET 8 (out of support)"
+          }
+        }
+      ]
+    },
+    {
       "id": "UseTypeScript",
       "isVisible": true,
       "persistenceScope": "templateGroup"

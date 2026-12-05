@@ -280,6 +280,36 @@
       "displayName": "Skip client refresh",
       "description": "Keep the bundled SvelteKit scaffold and skip the sv create refresh."
     },
+    "Framework": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "net10.0",
+      "displayName": "Target framework",
+      "description": "The .NET target framework for the server project. .NET 11 requires the .NET 11 SDK.",
+      "replaces": "net10.0",
+      "choices": [
+        {
+          "choice": "net10.0",
+          "displayName": ".NET 10 (LTS, default)",
+          "description": "Target net10.0"
+        },
+        {
+          "choice": "net11.0",
+          "displayName": ".NET 11 (STS)",
+          "description": "Target net11.0"
+        },
+        {
+          "choice": "net9.0",
+          "displayName": ".NET 9 (out of support)",
+          "description": "Target net9.0"
+        },
+        {
+          "choice": "net8.0",
+          "displayName": ".NET 8 (out of support)",
+          "description": "Target net8.0"
+        }
+      ]
+    },
     "PackageManager": {
       "type": "parameter",
       "datatype": "choice",

@@ -3,19 +3,36 @@ var builder = WebApplication.CreateBuilder(args);
 #if (UseControllers)
 builder.Services.AddControllers();
 #else
+#if (Framework == "net8.0")
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+#else
 builder.Services.AddOpenApi();
+#endif
 #endif
 
 var app = builder.Build();
 
 app.UseDefaultFiles();
+#if (Framework == "net8.0")
+app.UseStaticFiles();
+#else
 app.MapStaticAssets();
+#endif
 
 #if (!UseControllers)
+#if (Framework == "net8.0")
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger(options => options.RouteTemplate = "openapi/{documentName}.json");
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "v1"));
+}
+#else
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+#endif
 #endif
 
 #if (!NoHttps)

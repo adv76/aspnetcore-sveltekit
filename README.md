@@ -68,6 +68,7 @@ TypeScript project must keep `tsconfig.json` pointing at `vite.config.ts`.
 | `--naming` | | `server-client` | `server-client`, `server-client-nodot`, `api-ui`, `api-ui-nodot`, `custom` |
 | `--server-name` | `-sn` | preset | Override the server project name |
 | `--client-name` | `-cn` | preset | Override the client project name |
+| `--framework` | `-f` | `net10.0` | `net8.0`, `net9.0`, `net10.0`, `net11.0` |
 | `--typescript` | `-ts` | off | Use TypeScript instead of JavaScript |
 | `--tailwind` | `-tw` | off | Add Tailwind CSS |
 | `--controllers` | `-c` | off | Use MVC controllers instead of minimal APIs |
@@ -75,6 +76,21 @@ TypeScript project must keep `tsconfig.json` pointing at `vite.config.ts`.
 | `--package-manager` | `-pm` | `npm` | `npm`, `pnpm`, `yarn`, `bun` |
 | `--spa-port` | `-sp` | generated | Vite dev server port (50000-62000) |
 | `--no-scaffold-client` | | off | Skip the `sv create` refresh |
+
+Target frameworks:
+
+| Framework | Status |
+| --- | --- |
+| `net10.0` (default) | LTS |
+| `net11.0` | STS; requires the .NET 11 SDK |
+| `net9.0` | Out of support |
+| `net8.0` | Out of support; uses Swashbuckle for OpenAPI |
+
+The server's `Microsoft.AspNetCore.OpenApi` and `Microsoft.AspNetCore.SpaProxy` versions are
+taken from the installed SDK's `Microsoft.AspNetCore.App` targeting pack, so ASP.NET Core
+patch releases do not require a template update. On `net8.0`, the template uses
+`Swashbuckle.AspNetCore` instead of the built-in OpenAPI generator: the document is at
+`/openapi/v1.json` and the UI is at `/swagger`.
 
 Naming presets:
 
@@ -101,6 +117,7 @@ dotnet new aspnetcore-sv -n MyApp --naming api-ui-nodot --no-https
 dotnet new aspnetcore-sv -n Bank --server-name BankServer --client-name BankFrontend
 dotnet new aspnetcore-sv -n Bank --naming custom --server-name BankServer --client-name BankFrontend
 dotnet new aspnetcore-sv -n MyApp --spa-port 5173 --allow-scripts yes
+dotnet new aspnetcore-sv -n MyApp -f net8.0 --no-scaffold-client
 ```
 
 ## Development
