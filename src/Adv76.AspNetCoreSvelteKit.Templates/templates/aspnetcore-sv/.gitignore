@@ -1,6 +1,8 @@
 .vs/
 .idea/
-.vscode/
+.vscode/*
+!**/.vscode/extensions.json
+!**/.vscode/settings.json
 .template/
 
 **/bin/

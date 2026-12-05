@@ -1,0 +1,8 @@
+{
+	"recommendations": [
+		"svelte.svelte-vscode"
+//#if (UseTailwind)
+		, "bradlc.vscode-tailwindcss"
+//#endif
+	]
+}
