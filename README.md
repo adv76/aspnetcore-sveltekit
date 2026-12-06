@@ -183,3 +183,32 @@ dotnet pack src/Adv76.AspNetCoreSvelteKit.Templates -c Release -o artifacts
 
 The refresh script is copied to `.template/refresh-client.mjs` in generated projects when
 the refresh is enabled, and removes itself after a successful refresh.
+
+## Releasing
+
+Push a `v*` tag to publish that version to NuGet.org and create a GitHub release:
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+The workflow only runs for tag pushes. The leading `v` is stripped and used as the package
+version. For the assembly metadata, `AssemblyVersion` is `MAJOR.MINOR.PATCH` and
+`FileVersion` appends the UTC two-digit year and `MMDD`, so the tag remains the source of
+truth and the csproj version is not changed.
+
+Publishing uses [NuGet Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
+instead of a long-lived API key. The workflow requests a short-lived key with
+`NuGet/login@v1`, so it needs:
+
+- A trusted publishing policy on nuget.org with repository owner `adv76`, repository
+  `aspnetcore-sveltekit`, workflow file `release.yml` (file name only), and environment
+  `release`.
+- A `NUGET_USER` secret containing the nuget.org profile name (not the email address). It
+  can be a repository or `release` environment secret. No `NUGET_API_KEY` secret is needed.
+
+The `release` environment can also use GitHub protection rules such as required reviewers.
+
+The workflow requests the key immediately before publishing because the key expires after
+one hour.
